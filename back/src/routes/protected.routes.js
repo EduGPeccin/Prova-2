@@ -8,6 +8,7 @@ const {
 const ProtectedController = require("../controllers/protected.controller");
 const VoluntariosController = require("../controllers/voluntarios.controller");
 const EventosController = require("../controllers/eventos.controller");
+const IntegracoesController = require("../controllers/integracoes.controller");
 
 const router = express.Router();
 
@@ -102,4 +103,45 @@ router.delete(
   EventosController.excluir
 );
 
+// ==============================
+// ROTAS DE INTEGRAÇÕES
+// ==============================
+
+// Listar Integrações
+router.get(
+  "/integracoes",
+  authenticateToken,
+  IntegracoesController.listar
+);
+
+// Buscar Integrações por ID
+router.get(
+  "/integracoes/:id",
+  authenticateToken,
+  IntegracoesController.buscarPorId
+);
+
+// Criar Integrações (somente administrador)
+router.post(
+  "/integracoes",
+  authenticateToken,
+  authorizeRole("admin"),
+  IntegracoesController.criar
+);
+
+// Alterar Integrações (somente administrador)
+router.put(
+  "/integracoes/:id",
+  authenticateToken,
+  authorizeRole("admin"),
+  IntegracoesController.alterar
+);
+
+// Excluir Integrações (somente administrador)
+router.delete(
+  "/integracoes/:id",
+  authenticateToken,
+  authorizeRole("admin"),
+  IntegracoesController.excluir
+);
 module.exports = router;
