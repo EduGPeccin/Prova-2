@@ -4,11 +4,15 @@ const cors = require("cors");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
 
+const loggerMiddleware = require("./middlewares/logger.middleware");
+
 const authRoutes = require("./routes/auth.routes");
 const publicRoutes = require("./routes/public.routes");
 const protectedRoutes = require("./routes/protected.routes");
 
 const app = express();
+
+app.use(loggerMiddleware);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
