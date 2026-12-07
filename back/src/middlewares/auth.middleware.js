@@ -1,4 +1,4 @@
-
+const logger = require("../config/logger");
 const jwt = require("jsonwebtoken");
 
 // Middleware para autenticar o token JWT
@@ -23,7 +23,10 @@ function authenticateToken(req, res, next) {
 
   // Verifica se a chave secreta está configurada
   if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET não está configurado no arquivo .env.");
+    logger.error("JWT_SECRET não está configurado", {
+      requestId: req.requestId,
+      middleware: "authenticateToken",
+    });
 
     return res.status(500).json({
       message: "Erro interno de configuração da autenticação.",

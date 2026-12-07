@@ -66,9 +66,9 @@ router.delete(
 
 // Listar eventos
 router.get(
-  "/events",
-  authenticateToken,
-  EventosController.listar
+    "/events",
+    authenticateToken,
+    EventosController.listar
 );
 
 // Buscar evento por ID
