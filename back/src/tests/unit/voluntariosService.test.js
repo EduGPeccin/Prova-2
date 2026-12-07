@@ -1,24 +1,51 @@
 
-const VoluntariosService = require("../../services/voluntariosService");
-const VoluntariosModel = require("../../models/voluntariosModel");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+jest.mock("../../config/prisma.ts", () => ({
+  __esModule: true,
+  default: {
+    voluntarios: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+  },
+}));
 
-jest.mock("../../models/voluntariosModel");
 jest.mock("bcryptjs");
 jest.mock("jsonwebtoken");
 
+const VoluntariosModel = require("../../models/VoluntariosModel.js");
+const VoluntariosService = require("../../services/voluntariosService.js");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+
 describe("VoluntariosService", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
+
+    jest.spyOn(VoluntariosModel, "findByEmail");
+    jest.spyOn(VoluntariosModel, "create");
+
     process.env.JWT_SECRET = "segredo-teste";
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   describe("registerVoluntarios", () => {
     test("deve cadastrar um voluntário com sucesso", async () => {
       VoluntariosModel.findByEmail.mockResolvedValue(null);
+
       bcrypt.hash.mockResolvedValue("senha-criptografada");
-      VoluntariosModel.create.mockResolvedValue(1);
+
+      VoluntariosModel.create.mockResolvedValue({
+        id: 1,
+        nome: "João Silva",
+        email: "joao@ifrs.edu.br",
+        role: "user",
+      });
 
       const resultado = await VoluntariosService.registerVoluntarios({
         nome: "João Silva",
@@ -28,6 +55,7 @@ describe("VoluntariosService", () => {
       });
 
       expect(resultado.id).toBe(1);
+
       expect(VoluntariosModel.create).toHaveBeenCalledWith(
         expect.objectContaining({
           email: "joao@ifrs.edu.br",
@@ -81,6 +109,7 @@ describe("VoluntariosService", () => {
       });
 
       expect(resultado.token).toBe("token-teste");
+      expect(resultado.usuario.id).toBe(1);
       expect(resultado.usuario.email).toBe("joao@ifrs.edu.br");
       expect(jwt.sign).toHaveBeenCalled();
     });

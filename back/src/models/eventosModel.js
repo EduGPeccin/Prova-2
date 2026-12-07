@@ -1,107 +1,105 @@
 
-const db = require("../config/database");
+const prisma = require("../config/prisma.ts").default;
 
-/**
- * Model responsável pelo acesso à tabela eventos no MySQL.
- */
+const statusPrisma = {
+  "Planejado": "Planejado",
+  "Em andamento": "Em_andamento",
+  "Concluído": "Concluido",
+  "Cancelado": "Cancelado",
+};
+
+const statusOriginal = {
+  "Planejado": "Planejado",
+  "Em_andamento": "Em andamento",
+  "Concluido": "Concluído",
+  "Cancelado": "Cancelado",
+};
+
+function formatarEvento(evento) {
+  if (!evento) return undefined;
+
+  return {
+    ...evento,
+    data_evento: evento.data_evento.toISOString().slice(0, 10),
+    horario: evento.horario.toISOString().slice(11, 19),
+    status: statusOriginal[evento.status] ?? evento.status,
+  };
+}
+
+function prepararDados(evento) {
+  const {
+    titulo,
+    descricao,
+    data_evento,
+    local,
+    horario,
+    vagas,
+    status,
+  } = evento;
+
+  const hora = horario.length === 5
+    ? `${horario}:00`
+    : horario;
+
+  return {
+    titulo,
+    descricao,
+    data_evento: new Date(`${data_evento}T00:00:00.000Z`),
+    local,
+    horario: new Date(`1970-01-01T${hora}Z`),
+    vagas: Number(vagas),
+    status: statusPrisma[status] ?? status,
+  };
+}
+
 class EventosModel {
-  /**
-   * Lista todos os eventos.
-   * @returns {Promise<Array>} Lista de eventos.
-   */
   static async findAll() {
-    const [rows] = await db.query(
-      "SELECT * FROM eventos ORDER BY id DESC"
-    );
+    const eventos = await prisma.eventos.findMany({
+      orderBy: {
+        id: "desc",
+      },
+    });
 
-    return rows;
+    return eventos.map(formatarEvento);
   }
 
-  /**
-   * Busca um evento pelo ID.
-   * @param {number} id - ID do evento.
-   * @returns {Promise<Object|undefined>} Evento encontrado ou undefined.
-   */
   static async findById(id) {
-    const [rows] = await db.query(
-      "SELECT * FROM eventos WHERE id = ?",
-      [id]
-    );
+    const evento = await prisma.eventos.findUnique({
+      where: {
+        id: Number(id),
+      },
+    });
 
-    return rows[0];
+    return formatarEvento(evento);
   }
 
-  /**
-   * Cria um novo evento.
-   * @param {Object} evento - Dados do evento.
-   * @returns {Promise<number>} ID do evento criado.
-   */
   static async create(evento) {
-    const {
-      titulo,
-      descricao,
-      data_evento,
-      local,
-      horario,
-      vagas,
-      status,
-    } = evento;
+    const resultado = await prisma.eventos.create({
+      data: prepararDados(evento),
+    });
 
-    const [result] = await db.query(
-      `INSERT INTO eventos
-        (titulo, descricao, data_evento, local, horario, vagas, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [titulo, descricao, data_evento, local, horario, vagas, status]
-    );
-
-    return result.insertId;
+    return resultado.id;
   }
 
-  /**
-   * Atualiza os dados de um evento.
-   * @param {number} id - ID do evento.
-   * @param {Object} evento - Novos dados do evento.
-   * @returns {Promise<boolean>} Indica se um registro foi alterado.
-   */
   static async update(id, evento) {
-    const {
-      titulo,
-      descricao,
-      data_evento,
-      local,
-      horario,
-      vagas,
-      status,
-    } = evento;
+    const resultado = await prisma.eventos.updateMany({
+      where: {
+        id: Number(id),
+      },
+      data: prepararDados(evento),
+    });
 
-    const [result] = await db.query(
-      `UPDATE eventos
-       SET titulo = ?,
-           descricao = ?,
-           data_evento = ?,
-           local = ?,
-           horario = ?,
-           vagas = ?,
-           status = ?
-       WHERE id = ?`,
-      [titulo, descricao, data_evento, local, horario, vagas, status, id]
-    );
-
-    return result.affectedRows > 0;
+    return resultado.count > 0;
   }
 
-  /**
-   * Exclui um evento pelo ID.
-   * @param {number} id - ID do evento.
-   * @returns {Promise<boolean>} Indica se um registro foi excluído.
-   */
   static async delete(id) {
-    const [result] = await db.query(
-      "DELETE FROM eventos WHERE id = ?",
-      [id]
-    );
+    const resultado = await prisma.eventos.deleteMany({
+      where: {
+        id: Number(id),
+      },
+    });
 
-    return result.affectedRows > 0;
+    return resultado.count > 0;
   }
 }
 

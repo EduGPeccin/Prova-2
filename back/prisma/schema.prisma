@@ -1,0 +1,39 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model eventos {
+  id          Int             @id @default(autoincrement())
+  titulo      String          @db.VarChar(100)
+  descricao   String?         @db.Text
+  local       String          @db.VarChar(150)
+  data_evento DateTime        @db.Date
+  horario     DateTime        @db.Time(0)
+  vagas       Int
+  status      eventos_status? @default(Planejado)
+  criado_em   DateTime        @default(now()) @db.Timestamp(0)
+}
+
+model voluntarios {
+  id        Int      @id @default(autoincrement())
+  nome      String   @db.VarChar(100)
+  email     String   @unique(map: "email") @db.VarChar(100)
+  password  String   @db.VarChar(255)
+  role      String   @default("user") @db.VarChar(50)
+  telefone  String?  @db.VarChar(20)
+  curso     String?  @db.VarChar(100)
+  criado_em DateTime @default(now()) @db.Timestamp(0)
+}
+
+enum eventos_status {
+  Planejado
+  Em_andamento @map("Em andamento")
+  Conclu_do    @map("Concluído")
+  Cancelado
+}

@@ -141,35 +141,10 @@
 <a name='L76'></a><a href='#L76'>76</a>
 <a name='L77'></a><a href='#L77'>77</a>
 <a name='L78'></a><a href='#L78'>78</a>
-<a name='L79'></a><a href='#L79'>79</a>
-<a name='L80'></a><a href='#L80'>80</a>
-<a name='L81'></a><a href='#L81'>81</a>
-<a name='L82'></a><a href='#L82'>82</a>
-<a name='L83'></a><a href='#L83'>83</a>
-<a name='L84'></a><a href='#L84'>84</a>
-<a name='L85'></a><a href='#L85'>85</a>
-<a name='L86'></a><a href='#L86'>86</a>
-<a name='L87'></a><a href='#L87'>87</a>
-<a name='L88'></a><a href='#L88'>88</a>
-<a name='L89'></a><a href='#L89'>89</a>
-<a name='L90'></a><a href='#L90'>90</a>
-<a name='L91'></a><a href='#L91'>91</a>
-<a name='L92'></a><a href='#L92'>92</a>
-<a name='L93'></a><a href='#L93'>93</a>
-<a name='L94'></a><a href='#L94'>94</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">2x</span>
+<a name='L79'></a><a href='#L79'>79</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -187,7 +162,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -195,13 +169,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -219,6 +186,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
@@ -249,22 +219,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">const bcrypt = require("bcryptjs");
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">&nbsp;
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const VoluntariosModel = require("../models/voluntariosModel");
+const VoluntariosModel = require("../models/VoluntariosModel.js");
 &nbsp;
-/**
- * Serviço responsável pelas regras de negócio dos usuários.
- */
 class VoluntariosService {
-  /**
-   * Registra um novo usuário.
-   * @param {Object} voluntarios - Dados do usuário.
-   * @param {string} voluntarios.email - E-mail do usuário.
-   * @param {string} voluntarios.password - Senha em texto puro.
-   * @param {string} [voluntarios.role] - Perfil do usuário.
-   * @returns {Promise&lt;Object&gt;} Mensagem e ID do usuário criado.
-   */
   static async registerVoluntarios(voluntarios) {
     const { email, password } = voluntarios;
 &nbsp;
@@ -280,8 +240,7 @@ class VoluntariosService {
 &nbsp;
     const hashed = await bcrypt.hash(password, 10);
 &nbsp;
-    // Não permite que o usuário escolha ser administrador.
-    const id = await VoluntariosModel.create({
+    const voluntario = await VoluntariosModel.create({
       ...voluntarios,
       password: hashed,
       role: "user",
@@ -289,17 +248,10 @@ class VoluntariosService {
 &nbsp;
     return {
       message: "Voluntário registrado com sucesso",
-      id,
+      id: voluntario.id,
     };
   }
 &nbsp;
-  /**
-   * Autentica um usuário e gera um token JWT.
-   * @param {Object} credentials - Credenciais de acesso.
-   * @param {string} credentials.email - E-mail cadastrado.
-   * @param {string} credentials.password - Senha informada.
-   * @returns {Promise&lt;Object&gt;} Token e dados básicos do usuário.
-   */
   static async loginVoluntarios({ email, password }) {
     if (!email || !password) {
       throw new Error("E-mail e senha são obrigatórios");
@@ -311,7 +263,10 @@ class VoluntariosService {
       throw new Error("E-mail ou senha inválidos");
     }
 &nbsp;
-    const valid = await bcrypt.compare(password, voluntarios.password);
+    const valid = await bcrypt.compare(
+      password,
+      voluntarios.password
+    );
 &nbsp;
     if (!valid) {
       throw new Error("E-mail ou senha inválidos");
@@ -327,7 +282,7 @@ class VoluntariosService {
         role: voluntarios.role,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" },
+      { expiresIn: "1h" }
     );
 &nbsp;
     return {
@@ -349,7 +304,7 @@ module.exports = VoluntariosService;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T11:26:38.990Z
+                at 2026-12-07T18:59:33.025Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
