@@ -17,18 +17,16 @@ class AuthController {
   // Método estático que trata o login do usuário
   static async login(req, res) {
     try {
-      // Chama o serviço para autenticar o usuário, passando os dados da requisição
       const result = await VoluntariosService.loginVoluntarios(req.body);
-      // Retorna status 200 (OK) com o token JWT
       return res.status(200).json(result);
     } catch (error) {
-      // Define o status apropriado com base na mensagem de erro
       const status =
-        error.message === "Voluntário não encontrado" ||
-        error.message === "Senha inválida"
-          ? 401 // Não autorizado
-          : 500; // Erro interno do servidor
-      // Retorna o status definido com a mensagem do erro
+        error.message === "E-mail ou senha inválidos"
+          ? 401
+          : error.message === "E-mail e senha são obrigatórios"
+            ? 400
+            : 500;
+
       return res.status(status).json({ message: error.message });
     }
   }

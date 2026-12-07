@@ -1,8 +1,13 @@
-require('dotenv').config(); // Carrega variáveis de ambiente
-const cors = require('cors');
-const app = require('./src/app'); // Importa o app já configurado (rotas, middlewares e tratamento de erros)
+require("dotenv").config();
+
+const app = require("./src/app");
+const logger = require("./src/config/logger");
+
 const PORT = process.env.PORT || 3000;
-// Inicia o servidor Express para escutar na porta definida
+
 app.listen(PORT, () => {
- console.log(`Servidor rodando na porta ${PORT}`);
+  logger.info("Servidor iniciado", {
+    port: PORT,
+    environment: process.env.NODE_ENV || "development",
+  });
 });
