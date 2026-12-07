@@ -1,3 +1,22 @@
+jest.mock("../../config/prisma.ts", () => ({
+  __esModule: true,
+  default: {
+    eventos: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    voluntarios: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+  },
+}));
 
 process.env.JWT_SECRET = "segredo-teste";
 

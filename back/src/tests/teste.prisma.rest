@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:3000
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGlmcnMuZWR1LmJyIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk2NjY4MjM5LCJleHAiOjE3OTY2NzE4Mzl9.T1zU1OBaXe5H--_pn-XRMSWUJWg-BsPXIrVpkZO5Jdw
+### Cadastrar voluntário utilizando Prisma
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+    "nome": "Teste Prisma",
+    "email": "teste.prisma@ifrs.edu.br",
+    "password": "Teste@12345",
+    "telefone": "54999999999",
+    "curso": "ADS"
+}

@@ -1,19 +1,9 @@
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const VoluntariosModel = require("../models/voluntariosModel");
+const VoluntariosModel = require("../models/VoluntariosModel.js");
 
-/**
- * Serviço responsável pelas regras de negócio dos usuários.
- */
 class VoluntariosService {
-  /**
-   * Registra um novo usuário.
-   * @param {Object} voluntarios - Dados do usuário.
-   * @param {string} voluntarios.email - E-mail do usuário.
-   * @param {string} voluntarios.password - Senha em texto puro.
-   * @param {string} [voluntarios.role] - Perfil do usuário.
-   * @returns {Promise<Object>} Mensagem e ID do usuário criado.
-   */
   static async registerVoluntarios(voluntarios) {
     const { email, password } = voluntarios;
 
@@ -29,8 +19,7 @@ class VoluntariosService {
 
     const hashed = await bcrypt.hash(password, 10);
 
-    // Não permite que o usuário escolha ser administrador.
-    const id = await VoluntariosModel.create({
+    const voluntario = await VoluntariosModel.create({
       ...voluntarios,
       password: hashed,
       role: "user",
@@ -38,17 +27,10 @@ class VoluntariosService {
 
     return {
       message: "Voluntário registrado com sucesso",
-      id,
+      id: voluntario.id,
     };
   }
 
-  /**
-   * Autentica um usuário e gera um token JWT.
-   * @param {Object} credentials - Credenciais de acesso.
-   * @param {string} credentials.email - E-mail cadastrado.
-   * @param {string} credentials.password - Senha informada.
-   * @returns {Promise<Object>} Token e dados básicos do usuário.
-   */
   static async loginVoluntarios({ email, password }) {
     if (!email || !password) {
       throw new Error("E-mail e senha são obrigatórios");
@@ -60,7 +42,10 @@ class VoluntariosService {
       throw new Error("E-mail ou senha inválidos");
     }
 
-    const valid = await bcrypt.compare(password, voluntarios.password);
+    const valid = await bcrypt.compare(
+      password,
+      voluntarios.password
+    );
 
     if (!valid) {
       throw new Error("E-mail ou senha inválidos");
@@ -76,7 +61,7 @@ class VoluntariosService {
         role: voluntarios.role,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" },
+      { expiresIn: "1h" }
     );
 
     return {
